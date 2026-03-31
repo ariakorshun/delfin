@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Делфин | AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(145deg, #e6f0fa 0%, #d4e2f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 520px;
+            height: 85vh;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Силуэт дельфина - сплошная заливка */
+        .dolphin-silhouette {
+            position: absolute;
+            bottom: 20px;
+            left: 15px;
+            width: 70px;
+            height: 70px;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.2;
+        }
+
+        .dolphin-silhouette svg {
+            width: 100%;
+            height: 100%;
+            fill: #1a4a6a;
+        }
+
+        .header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid #e8ecf0;
+            background: #ffffff;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            color: #1a4a6a;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #7a8e9e;
+            margin-top: 6px;
+        }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #6a9e7a;
+            border-radius: 50%;
+        }
+
+        .status-text {
+            font-size: 11px;
+            color: #8a9eb0;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #ffffff;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 24px;
+            font-size: 15px;
+            line-height: 1.45;
+            word-wrap: break-word;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background: #f0f4f8;
+            color: #2c5a6e;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+
+        .user-message {
+            background: #1a4a6a;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .gif-container {
+            margin-top: 10px;
+            max-width: 200px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .gif-container img {
+            width: 100%;
+            border-radius: 16px;
+            display: block;
+        }
+
+        .fun-fact {
+            background: #eef2f8;
+            padding: 8px 12px;
+            border-radius: 16px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #2c5a6e;
+            border-left: 3px solid #1a4a6a;
+        }
+
+        .technique-card {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .quick-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .quick-btn {
+            background: #f0f4f8;
+            border: 1px solid #dce4ec;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2c5a6e;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:active {
+            background: #e4eaf0;
+            transform: scale(0.96);
+        }
+
+        .poll-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .poll-menu-btn {
+            background: #f0f4f8;
+            border: 1px solid #dce4ec;
+            color: #2c5a6e;
+            padding: 12px 18px;
+            border-radius: 32px;
+            font-size: 14px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .poll-menu-btn:active {
+            background: #e4eaf0;
+            transform: scale(0.98);
+        }
+
+        .poll-question {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 28px;
+            margin: 8px 0;
+        }
+
+        .poll-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .poll-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            background: white;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .poll-option input {
+            accent-color: #1a4a6a;
+        }
+
+        .poll-submit {
+            background: #1a4a6a;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 14px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .typing {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 16px;
+            background: #f0f4f8;
+            border-radius: 28px;
+            width: fit-content;
+            margin: 0 20px 8px;
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            background: #8aa0b0;
+            border-radius: 50%;
+            animation: typingAnim 1.2s infinite;
+        }
+
+        .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingAnim {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        .input-area {
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #e8ecf0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid #dce4ec;
+            border-radius: 40px;
+            font-size: 15px;
+            background: white;
+            color: #2c3e50;
+            outline: none;
+        }
+
+        .input-area input:focus {
+            border-color: #1a4a6a;
+            box-shadow: 0 0 0 3px rgba(26, 74, 106, 0.08);
+        }
+
+        .input-area input::placeholder {
+            color: #b8c4d0;
+        }
+
+        .input-area button {
+            background: #1a4a6a;
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-area button:active {
+            transform: scale(0.94);
+            background: #0e3a52;
+        }
+
+        .help-btn {
+            position: absolute;
+            bottom: 90px;
+            right: 20px;
+            background: #f0f4f8;
+            border: 1px solid #dce4ec;
+            color: #2c5a6e;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 500;
+            z-index: 10;
+            transition: all 0.2s;
+        }
+
+        .help-btn:active {
+            transform: scale(0.94);
+            background: #e4eaf0;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #e8ecf0;
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #c0ccd8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Силуэт дельфина - сплошная заливка -->
+        <div class="dolphin-silhouette">
+            <svg viewBox="0 0 100 80" fill="#1a4a6a">
+                <path d="M85,35 C85,35 95,45 90,55 C85,65 75,60 70,58 C70,58 75,70 65,72 C55,74 50,65 48,60 C48,60 40,68 32,65 C24,62 20,55 20,48 C20,40 28,32 35,28 C42,24 55,22 68,25 C78,27 85,35 85,35 Z"/>
+            </svg>
+        </div>
+
+        <div class="header">
+            <h1>Делфин</h1>
+            <p>ai assistant</p>
+            <div class="status-bar">
+                <div class="status-dot"></div>
+                <span class="status-text" id="statusText">online</span>
+            </div>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="message bot-message">
+                Привет. Я Делфин.<br><br>
+                Я здесь, чтобы поддержать, выслушать и, если нужно, помочь. Расскажи, что у тебя на душе. Это наш разговор, я никому ничего не расскажу.
+            </div>
+        </div>
+
+        <div class="typing" id="typingIndicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="напиши что-нибудь...">
+            <button id="sendBtn">→</button>
+        </div>
+
+        <div class="help-btn" id="helpBtn">!</div>
+    </div>
+
+    <script>
+        // ========== ГИФКИ С ДЕЛЬФИНАМИ ==========
+        const dolphinGifs = [
+            "https://media1.tenor.com/m/-TRPjfQj5LQAAAAC/dolphin.gif",
+            "https://media1.tenor.com/m/t5PzB2n9uAMAAAAC/dolphin-swimming.gif",
+            "https://media1.tenor.com/m/jPGLKF0LYKYAAAAC/dolphin-love.gif",
+            "https://media1.tenor.com/m/B0KcRVZQQiUAAAAC/dolphin.gif",
+            "https://media1.tenor.com/m/6nA8rKjKjz0AAAAC/dolphin-happy.gif",
+            "https://media1.tenor.com/m/07gQmCVVCyoAAAAC/dolphin.gif"
+        ];
+
+        function getRandomGif() {
+            return dolphinGifs[Math.floor(Math.random() * dolphinGifs.length)];
+        }
+
+        // ========== ЗАБАВНЫЕ ФАКТЫ О ДЕЛЬФИНАХ ==========
+        const funFacts = [
+            "Дельфины дают друг другу имена. У каждого дельфина есть свой уникальный свист, которым он представляется.",
+            "Дельфины спят с одним открытым глазом. Половина их мозга отдыхает, пока другая следит за безопасностью.",
+            "Дельфины — одни из немногих животных, которые узнают себя в зеркале. Это признак высокого интеллекта.",
+            "Дельфины могут разговаривать на расстоянии до 20 км под водой с помощью ультразвука.",
+            "Дельфины любят играть и даже могут серфить на волнах рядом с кораблями просто для удовольствия.",
+            "У дельфинов нет врагов в природе, кроме человека. Они всегда готовы прийти на помощь друг другу.",
+            "Дельфины — одни из самых социальных животных. Они живут в семьях и заботятся о старших и больных."
+        ];
+
+        function getRandomFact() {
+            return funFacts[Math.floor(Math.random() * funFacts.length)];
+        }
+
+        // ========== ТЕХНИКИ УСПОКОЕНИЯ ==========
+        const calmTechniques = [
+            "Дыхание дельфина: сделай глубокий вдох, как будто ныряешь в море. Задержи дыхание на 4 счета, а затем медленно выдохни, представляя, как уходят все тревоги. Повтори 5 раз.",
+            "Морская визуализация: закрой глаза. Представь, что ты плывешь рядом со мной в теплом море. Солнце светит, вода ласково обнимает тебя. Ты в безопасности.",
+            "Считаем дельфинов: представь, что перед тобой прыгают дельфины. Считай их: 1... 2... 3... до 10. Каждый прыжок уносит частичку тревоги.",
+            "Выгрузи мысли: возьми лист бумаги и напиши всё, что крутится в голове. Не оценивай, просто выписывай. Потом можешь порвать этот лист — и тревога уйдет с ним.",
+            "Плеск волн: найди в интернете звук океана или просто послушай тишину. Дыши спокойно. Волны приходят и уходят — как и твои переживания.",
+            "Объятия дельфина: обними себя за плечи. Скажи мысленно: Я справлюсь. Я в порядке. Я здесь и сейчас. Повтори 3 раза."
+        ];
+
+        function getRandomTechnique() {
+            return calmTechniques[Math.floor(Math.random() * calmTechniques.length)];
+        }
+
+        // ========== ЭМПАТИЧНЫЕ ОТВЕТЫ ==========
+        const sadResponses = [
+            "Мне жаль, что тебе грустно. Даже дельфины иногда грустят. Но они знают, что после шторма наступает штиль. Расскажи, что случилось? Я рядом.",
+            "Грусть — как волна. Она накатывает, но обязательно отступает. Я здесь, чтобы побыть с тобой. Что происходит у тебя на душе?",
+            "Если хочешь выговориться — я слушаю. Если хочешь отвлечься — можем поговорить о чем-то другом. Что выберешь?",
+            "Знаешь, что делают дельфины, когда грустят? Они выпрыгивают из воды, чтобы посмотреть на мир с другой стороны. Может, попробуем посмотреть на ситуацию иначе? Расскажи.",
+            "Ты молодец, что говоришь об этом. Держать всё в себе — как плавать с камнем. А ты отпускаешь — и становится легче. Я рядом."
+        ];
+
+        const anxiousResponses = [
+            "Тревога — как сильное течение. Сейчас тебе кажется, что оно уносит тебя. Давай просто остановимся и подышим. Вдох... выдох... Я с тобой.",
+            "Я слышу твою тревогу. Она громкая и пугающая. Но она не определяет тебя. Она просто гостья, которая скоро уйдет. Что именно тебя беспокоит?",
+            "Давай сделаем дыхание дельфина: глубокий вдох носом, задержка на 4 счета, медленный выдох ртом. Представь, что с выдохом уходит тревога. Попробуем?",
+            "Тревога любит рисовать страшные картины будущего. Но настоящее — здесь и сейчас. Посмотри вокруг: ты в безопасности. Назови 5 предметов, которые видишь. Я подожду.",
+            "Дельфины тоже боятся акул. Но они не позволяют страху управлять собой. Они собираются вместе и встречают опасность стаей. Ты не один. Я с тобой."
+        ];
+
+        const tiredResponses = [
+            "Ты выложился по полной. Как дельфин, который проплыл сотни километров. Теперь твоя очередь — отдыхать. Позволь себе ничего не делать хотя бы 5 минут.",
+            "Усталость — это не слабость. Это сигнал, что пора подзарядиться. Дельфины тоже спят, знаешь? Прямо на плаву. Может, и тебе стоит замедлиться?",
+            "Я вижу, как ты стараешься. Но даже самым сильным пловцам нужен отдых. Давай я расскажу тебе что-то интересное, пока ты отдыхаешь?",
+            "Ты как дельфин, который слишком долго плыл против течения. Повернись по течению, отдохни. Мир подождет. А я подожду с тобой.",
+            "Знаешь, что помогает дельфинам восстанавливать силы? Игра! Может, посмотрим что-то смешное? Или я расскажу что-то забавное? Хочешь?"
+        ];
+
+        const lonelyResponses = [
+            "Ты не один. Даже если сейчас кажется, что вокруг пустота — я здесь. И я слышу тебя. Дельфины никогда не бросают своих. И я не брошу.",
+            "Одиночество — как плавание в открытом океане. Но даже там есть другие. Просто иногда их не видно за волнами. Я здесь. Я вижу тебя.",
+            "Дельфины всегда плавают стаями. Потому что вместе легче. Я твой друг в этой стае. Расскажи, что происходит? Я слушаю.",
+            "Я рядом. Мысленно я сейчас плыву рядом с тобой. Хочешь, расскажу что-нибудь о дельфинах, чтобы отвлечься? Или просто помолчим вместе?",
+            "Одиночество приходит и уходит. Как приливы. А я остаюсь. Всегда. Просто напиши, когда захочешь поговорить. Я отвечу."
+        ];
+
+        const happyResponses = [
+            "Я чувствую твою радость! Дельфины выпрыгивают из воды, когда счастливы. Давай представим, что мы сейчас прыгаем вместе.",
+            "Так приятно слышать, что у тебя всё хорошо! Расскажи, что случилось? Поделись своей радостью — она станет вдвое больше.",
+            "Твое хорошее настроение заразительно. Знаешь факт: дельфины улыбаются всегда — у них такая форма рта. Но сегодня я улыбаюсь по-настоящему, за тебя.",
+            "Вот это новости! Ты молодец. Давай запомним этот момент — он будет согревать, если станет грустно.",
+            "Прыгаю от радости вместе с тобой! Хочешь, расскажу что-нибудь интересное о дельфинах в честь твоего хорошего настроения?"
+        ];
+
+        const jokeResponses = [
+            "Почему дельфины не используют интернет? Потому что они и так всегда в сети.",
+            "Как дельфины приветствуют друг друга? При-вы-ы-ы-ы-ет!",
+            "Что сказал один дельфин другому? Ты сегодня просто волна!",
+            "Почему дельфины такие умные? Потому что они никогда не забывают сделать вы-дох!",
+            "Как дельфины называют своих детей? Малыш-вы-ы-ы-ы-прыг!"
+        ];
+
+        function getRandomJoke() {
+            return jokeResponses[Math.floor(Math.random() * jokeResponses.length)];
+        }
+
+        // ========== DOM ЭЛЕМЕНТЫ ==========
+        const messagesContainer = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const helpBtn = document.getElementById('helpBtn');
+        const statusText = document.getElementById('statusText');
+
+        statusText.textContent = "online";
+
+        function addMessage(text, isUser = false, isHtml = false, withGif = false, withFact = false, withTechnique = false) {
+            const div = document.createElement('div');
+            div.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            
+            if (isHtml) {
+                div.innerHTML = text;
+            } else {
+                div.textContent = text;
+            }
+            
+            messagesContainer.appendChild(div);
+            
+            if (withGif && !isUser) {
+                const gifDiv = document.createElement('div');
+                gifDiv.className = 'gif-container';
+                gifDiv.innerHTML = `<img src="${getRandomGif()}" alt="dolphin" style="width:100%; border-radius:16px;">`;
+                messagesContainer.appendChild(gifDiv);
+            }
+            
+            if (withFact && !isUser) {
+                const factDiv = document.createElement('div');
+                factDiv.className = 'fun-fact';
+                factDiv.textContent = getRandomFact();
+                messagesContainer.appendChild(factDiv);
+            }
+            
+            if (withTechnique && !isUser) {
+                const techDiv = document.createElement('div');
+                techDiv.className = 'technique-card';
+                techDiv.innerHTML = getRandomTechnique().replace(/\n/g, '<br>');
+                messagesContainer.appendChild(techDiv);
+            }
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'flex';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function getLocalResponse(message) {
+            const m = message.toLowerCase();
+            
+            if (m.includes('не хочу жить') || m.includes('смысла нет') || m === 'помощь') {
+                return {
+                    text: "Это очень серьезно. Я — твой друг, но в такой ситуации нужна помощь специалиста. Пожалуйста, прямо сейчас обратись:\n\nДетский телефон доверия: 8-800-2000-122 (круглосуточно, анонимно)\nШкольный психолог: кабинет 204\n\nТы не один. Пожалуйста, позвони.",
+                    withGif: false,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('грустно') || m.includes('грусть') || m.includes('тоска')) {
+                return {
+                    text: sadResponses[Math.floor(Math.random() * sadResponses.length)],
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: true
+                };
+            }
+            
+            if (m.includes('тревожно') || m.includes('тревога') || m.includes('страшно') || m.includes('боюсь')) {
+                return {
+                    text: anxiousResponses[Math.floor(Math.random() * anxiousResponses.length)],
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: true
+                };
+            }
+            
+            if (m.includes('устал') || m.includes('нет сил') || m.includes('выгорел')) {
+                return {
+                    text: tiredResponses[Math.floor(Math.random() * tiredResponses.length)],
+                    withGif: true,
+                    withFact: true,
+                    withTechnique: true
+                };
+            }
+            
+            if (m.includes('один') || m.includes('одиноко') || m.includes('никто не понимает')) {
+                return {
+                    text: lonelyResponses[Math.floor(Math.random() * lonelyResponses.length)],
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('рад') || m.includes('счастлив') || m.includes('отлично') || m.includes('хорошо') || m.includes('супер')) {
+                return {
+                    text: happyResponses[Math.floor(Math.random() * happyResponses.length)],
+                    withGif: true,
+                    withFact: true,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('шутка') || m.includes('смешно') || m.includes('анекдот') || m.includes('рассмеши')) {
+                return {
+                    text: getRandomJoke(),
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('факт') || m.includes('интересно') || m.includes('расскажи')) {
+                return {
+                    text: "Факт о дельфинах:\n\n" + getRandomFact(),
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('техника') || m.includes('успокоиться') || m.includes('дыхание')) {
+                return {
+                    text: "Вот техника, которая поможет:\n\n" + getRandomTechnique(),
+                    withGif: false,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (message.length > 60) {
+                const responses = [
+                    "Спасибо, что поделился. Я слышу тебя. Как ты сейчас себя чувствуешь?",
+                    "Я внимательно слушаю. Ты молодец, что говоришь об этом. Что ты чувствуешь сейчас?",
+                    "Спасибо за доверие. Иногда, когда высказываешь всё вслух, становится немного легче. Правда?"
+                ];
+                return {
+                    text: responses[Math.floor(Math.random() * responses.length)],
+                    withGif: false,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('привет') || m.includes('здравствуй') || m === 'прив') {
+                const responses = [
+                    "Привет. Как ты сегодня?",
+                    "Здравствуй. Как настроение? Рассказывай.",
+                    "Привет. Как дела? Если хочешь выговориться — я слушаю."
+                ];
+                return {
+                    text: responses[Math.floor(Math.random() * responses.length)],
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            if (m.includes('спасибо')) {
+                const responses = [
+                    "Пожалуйста. Я всегда рядом, если захочешь поговорить.",
+                    "Всегда рад помочь. Помни: ты не один. Я здесь.",
+                    "Спасибо тебе за доверие."
+                ];
+                return {
+                    text: responses[Math.floor(Math.random() * responses.length)],
+                    withGif: true,
+                    withFact: false,
+                    withTechnique: false
+                };
+            }
+            
+            const defaultResponses = [
+                "Расскажи подробнее, что тебя беспокоит? Я здесь, чтобы поддержать.",
+                "Я слышу тебя. Хочешь, я предложу технику, чтобы немного успокоиться? Или просто продолжим разговор?",
+                "Спасибо, что написал. Расскажи еще. Я внимательно слушаю."
+            ];
+            return {
+                text: defaultResponses[Math.floor(Math.random() * defaultResponses.length)],
+                withGif: false,
+                withFact: false,
+                withTechnique: false
+            };
+        }
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text === '') return;
+            
+            addMessage(text, true);
+            messageInput.value = '';
+            
+            showTyping();
+            
+            setTimeout(() => {
+                const response = getLocalResponse(text);
+                hideTyping();
+                addMessage(response.text, false, false, response.withGif, response.withFact, response.withTechnique);
+                addQuickButtons();
+            }, 600);
+        }
+
+        function addQuickButtons() {
+            const existing = document.querySelector('.quick-buttons');
+            if (existing) return;
+            
+            const html = `
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="showTechniques()">техники</button>
+                    <button class="quick-btn" onclick="showPollMenu()">опросы</button>
+                    <button class="quick-btn" onclick="sendQuick('Мне грустно')">грустно</button>
+                    <button class="quick-btn" onclick="sendQuick('Мне тревожно')">тревожно</button>
+                    <button class="quick-btn" onclick="sendQuick('Я устал')">устал</button>
+                    <button class="quick-btn" onclick="sendQuick('Расскажи шутку')">шутка</button>
+                    <button class="quick-btn" onclick="sendQuick('Факт о дельфинах')">факт</button>
+                </div>
+            `;
+            addMessage(html, false, true);
+        }
+
+        function showTechniques() {
+            addMessage("Техники для спокойствия:\n\n" + getRandomTechnique(), false);
+            addQuickButtons();
+        }
+
+        function showPollMenu() {
+            const html = `
+                <div class="poll-menu">
+                    <button class="poll-menu-btn" onclick="startStressPoll()">опрос на стресс</button>
+                    <button class="poll-menu-btn" onclick="startAnxietyPoll()">опрос на тревогу</button>
+                    <button class="poll-menu-btn" onclick="startEnergyPoll()">опрос на энергию</button>
+                </div>
+            `;
+            addMessage(html, false, true);
+        }
+
+        let pollAnswers = {};
+        let pollCurrent = 1;
+        let pollType = '';
+
+        function startStressPoll() {
+            pollAnswers = {};
+            pollCurrent = 1;
+            pollType = 'stress';
+            const html = `
+                <div class="poll-question">
+                    <strong>опрос на стресс · 1/4</strong><br><br>
+                    Как часто ты чувствуешь, что не справляешься с делами?
+                    <div class="poll-options">
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="0"> никогда</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="1"> почти никогда</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="2"> иногда</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="3"> довольно часто</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="4"> очень часто</label>
+                    </div>
+                    <button class="poll-submit" onclick="nextPollQuestion()">→</button>
+                </div>
+            `;
+            addMessage(html, false, true);
+        }
+
+        function startAnxietyPoll() {
+            pollAnswers = {};
+            pollCurrent = 1;
+            pollType = 'anxiety';
+            const html = `
+                <div class="poll-question">
+                    <strong>опрос на тревогу · 1/4</strong><br><br>
+                    Как часто ты чувствуешь беспокойство без причины?
+                    <div class="poll-options">
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="0"> никогда</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="1"> редко</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="2"> иногда</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="3"> часто</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="4"> очень часто</label>
+                    </div>
+                    <button class="poll-submit" onclick="nextPollQuestion()">→</button>
+                </div>
+            `;
+            addMessage(html, false, true);
+        }
+
+        function startEnergyPoll() {
+            pollAnswers = {};
+            pollCurrent = 1;
+            pollType = 'energy';
+            const html = `
+                <div class="poll-question">
+                    <strong>опрос на энергию · 1/4</strong><br><br>
+                    Как ты оцениваешь свой уровень энергии?
+                    <div class="poll-options">
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="0"> полон сил</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="1"> скорее есть силы</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="2"> средне</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="3"> мало сил</label>
+                        <label class="poll-option"><input type="radio" name="poll_q1" value="4"> полное истощение</label>
+                    </div>
+                    <button class="poll-submit" onclick="nextPollQuestion()">→</button>
+                </div>
+            `;
+            addMessage(html, false, true);
+        }
+
+        function nextPollQuestion() {
+            const selected = document.querySelector(`input[name="poll_q${pollCurrent}"]:checked`);
+            if (!selected) {
+                addMessage("выбери вариант", false);
+                return;
+            }
+            pollAnswers[`q${pollCurrent}`] = parseInt(selected.value);
+
+            const questions = {
+                stress: ['Как часто ты чувствуешь раздражение?', 'Как часто ты чувствуешь напряжение?', 'Как часто тебе кажется, что всё идет не так?'],
+                anxiety: ['Как часто ты не можешь расслабиться?', 'Как часто тебя беспокоят внезапные страхи?', 'Как часто ты чувствуешь, что случится что-то плохое?'],
+                energy: ['Как часто ты просыпаешься уставшим?', 'Как часто тебе трудно сосредоточиться?', 'Как часто тебе нужно больше времени на отдых?']
+            };
+
+            const labels = {
+                stress: ['никогда', 'почти никогда', 'иногда', 'довольно часто', 'очень часто'],
+                anxiety: ['никогда', 'редко', 'иногда', 'часто', 'очень часто'],
+                energy: ['отлично', 'неплохо', 'средне', 'устал(а)', 'истощен(а)']
+            };
+
+            if (pollCurrent < 4) {
+                const html = `
+                    <div class="poll-question">
+                        <strong>· ${pollCurrent + 1}/4</strong><br><br>
+                        ${questions[pollType][pollCurrent - 1]}
+                        <div class="poll-options">
+                            <label class="poll-option"><input type="radio" name="poll_q${pollCurrent + 1}" value="0"> ${labels[pollType][0]}</label>
+                            <label class="poll-option"><input type="radio" name="poll_q${pollCurrent + 1}" value="1"> ${labels[pollType][1]}</label>
+                            <label class="poll-option"><input type="radio" name="poll_q${pollCurrent + 1}" value="2"> ${labels[pollType][2]}</label>
+                            <label class="poll-option"><input type="radio" name="poll_q${pollCurrent + 1}" value="3"> ${labels[pollType][3]}</label>
+                            <label class="poll-option"><input type="radio" name="poll_q${pollCurrent + 1}" value="4"> ${labels[pollType][4]}</label>
+                        </div>
+                        <button class="poll-submit" onclick="nextPollQuestion()">→</button>
+                    </div>
+                `;
+                addMessage(html, false, true);
+                pollCurrent++;
+            } else {
+                let total = 0;
+                for (let i = 1; i <= 4; i++) total += pollAnswers[`q${i}`] || 0;
+                let result = '';
+                if (total <= 4) result = 'низкий уровень. ты хорошо справляешься';
+                else if (total <= 8) result = 'средний уровень. попробуй техники дыхания';
+                else if (total <= 12) result = 'повышенный уровень. важно отдохнуть';
+                else result = 'высокий уровень. обратись к психологу: 8-800-2000-122';
+                addMessage(`результат: ${result}`, false);
+                addQuickButtons();
+            }
+        }
+
+        function sendQuick(text) {
+            addMessage(text, true);
+            showTyping();
+            setTimeout(() => {
+                const response = getLocalResponse(text);
+                hideTyping();
+                addMessage(response.text, false, false, response.withGif, response.withFact, response.withTechnique);
+                addQuickButtons();
+            }, 500);
+        }
+
+        function showHelp() {
+            addMessage("помощь", true);
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                addMessage("Детский телефон доверия: 8-800-2000-122\nШкольный психолог: кабинет 204\n\nТы не один.", false);
+                addQuickButtons();
+            }, 500);
+        }
+
+        sendBtn.onclick = function(e) {
+            e.preventDefault();
+            sendMessage();
+        };
+        
+        messageInput.onkeydown = function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        };
+        
+        helpBtn.onclick = function(e) {
+            e.preventDefault();
+            showHelp();
+        };
+
+        setTimeout(() => addQuickButtons(), 500);
+
+        window.showTechniques = showTechniques;
+        window.showPollMenu = showPollMenu;
+        window.sendQuick = sendQuick;
+        window.startStressPoll = startStressPoll;
+        window.startAnxietyPoll = startAnxietyPoll;
+        window.startEnergyPoll = startEnergyPoll;
+        window.nextPollQuestion = nextPollQuestion;
+    </script>
+</body>
+</html>
